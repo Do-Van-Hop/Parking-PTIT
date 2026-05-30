@@ -40,7 +40,6 @@ const CheckIn: React.FC = () => {
         setFormData(prev => ({ ...prev, slot_id: available[0].id.toString() }));
       }
     } catch (err: any) {
-      // Log the error for debugging and show a user-friendly message
       // eslint-disable-next-line no-console
       console.error(err);
       toast.error('Không thể tải danh sách slot');
@@ -90,67 +89,166 @@ const CheckIn: React.FC = () => {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">Check-in phương tiện</h1>
-      <div className="card">
-        <form onSubmit={handleSubmit} className="space-y-5">
+    <div className="max-w-xl mx-auto">
+
+      {/* Page header */}
+      <div className="mb-6">
+        <div className="flex items-center gap-2.5 mb-1">
+          <div className="w-7 h-7 rounded-lg bg-ptit-red flex items-center justify-center flex-shrink-0">
+            <Car size={14} className="text-white" strokeWidth={2} />
+          </div>
+          <h1 className="text-xl font-bold text-gray-800">Check-in phương tiện</h1>
+        </div>
+        <p className="text-sm text-gray-400 ml-9.5">Nhập thông tin để ghi nhận xe vào bãi</p>
+      </div>
+
+      {/* Form card */}
+      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+
+        {/* Slot availability banner */}
+        <div className="px-6 py-3 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-xs font-semibold text-emerald-700">
+              {slots.length} slot trống đang sẵn sàng
+            </span>
+          </div>
+          {preselectedSlotName && (
+            <span className="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">
+              Đã chọn: {preselectedSlotName}
+            </span>
+          )}
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+
+          {/* Plate number */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Biển số xe *</label>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+              Biển số xe <span className="text-ptit-red">*</span>
+            </label>
             <div className="relative">
-              <Car className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center pointer-events-none">
+                <Car size={15} className="text-gray-400" strokeWidth={1.75} />
+              </div>
               <input
                 type="text"
                 name="plate_number"
                 value={formData.plate_number}
                 onChange={handleChange}
                 placeholder="VD: 30A-12345"
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-ptit-red focus:border-ptit-red"
+                autoComplete="off"
+                className="
+                  w-full pl-14 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50
+                  text-sm font-semibold text-gray-800 tracking-wider placeholder:font-normal placeholder:tracking-normal placeholder:text-gray-300
+                  focus:outline-none focus:ring-2 focus:ring-ptit-red/20 focus:border-ptit-red focus:bg-white
+                  transition-all duration-150
+                "
                 required
               />
             </div>
           </div>
+
+          {/* Owner name */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Tên chủ xe (không bắt buộc)</label>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+              Tên chủ xe
+              <span className="ml-1.5 text-[10px] font-medium text-gray-300 normal-case tracking-normal">không bắt buộc</span>
+            </label>
             <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center pointer-events-none">
+                <User size={15} className="text-gray-400" strokeWidth={1.75} />
+              </div>
               <input
                 type="text"
                 name="owner_name"
                 value={formData.owner_name}
                 onChange={handleChange}
                 placeholder="Nguyễn Văn A"
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-ptit-red focus:border-ptit-red"
+                className="
+                  w-full pl-14 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50
+                  text-sm text-gray-700 placeholder:text-gray-300
+                  focus:outline-none focus:ring-2 focus:ring-ptit-red/20 focus:border-ptit-red focus:bg-white
+                  transition-all duration-150
+                "
               />
             </div>
           </div>
+
+          {/* Slot select */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Chọn slot *</label>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+              Chọn slot <span className="text-ptit-red">*</span>
+            </label>
             <div className="relative">
-              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center pointer-events-none">
+                <MapPin size={15} className="text-gray-400" strokeWidth={1.75} />
+              </div>
               <select
                 name="slot_id"
                 value={formData.slot_id}
                 onChange={handleChange}
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-ptit-red focus:border-ptit-red"
+                className="
+                  w-full pl-14 pr-10 py-3 rounded-xl border border-gray-200 bg-gray-50
+                  text-sm text-gray-700 appearance-none
+                  focus:outline-none focus:ring-2 focus:ring-ptit-red/20 focus:border-ptit-red focus:bg-white
+                  transition-all duration-150
+                "
                 required
               >
-                <option value="">Chọn slot trống</option>
+                <option value="">Chọn slot trống...</option>
                 {slots.map(slot => (
-                  <option key={slot.id} value={slot.id}>{slot.slot_name} - {slot.floor}</option>
+                  <option key={slot.id} value={slot.id}>
+                    {slot.slot_name} — {slot.floor}
+                  </option>
                 ))}
               </select>
+              {/* Custom chevron */}
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </div>
             </div>
-            {preselectedSlotName && (
-              <p className="text-xs text-green-600 mt-1">Đã chọn sẵn slot {preselectedSlotName}</p>
-            )}
           </div>
+
+          {/* Divider */}
+          <div className="border-t border-gray-100 pt-1" />
+
+          {/* Submit */}
           <button
             type="submit"
             disabled={submitting || slots.length === 0}
-            className="w-full btn-primary py-3 text-lg"
+            className="
+              w-full flex items-center justify-center gap-2.5
+              py-3.5 rounded-xl font-semibold text-sm
+              bg-ptit-red text-white
+              hover:bg-red-700 active:scale-[.98]
+              disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100
+              transition-all duration-150
+            "
           >
-            {submitting ? 'Đang xử lý...' : 'Check-in'}
+            {submitting ? (
+              <>
+                <svg className="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                  <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                </svg>
+                Đang xử lý...
+              </>
+            ) : (
+              <>
+                <Car size={16} strokeWidth={2} />
+                Check-in
+              </>
+            )}
           </button>
+
+          {slots.length === 0 && (
+            <p className="text-center text-xs text-amber-600 font-medium bg-amber-50 py-2.5 rounded-lg border border-amber-100">
+              Hiện không có slot trống trong bãi
+            </p>
+          )}
+
         </form>
       </div>
     </div>

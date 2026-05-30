@@ -9,13 +9,9 @@ const db = new Database(dbPath);
 
 // GET /api/stats/summary
 router.get('/summary', verifyToken, (req, res) => {
-  // Total slots
   const totalSlots = db.prepare('SELECT COUNT(*) as count FROM parking_slot').get().count;
-  // Available slots - sửa: thêm nháy đơn cho 'available'
   const available = db.prepare('SELECT COUNT(*) as count FROM parking_slot WHERE status = \'available\'').get().count;
-  // Occupied slots - thêm nháy đơn cho 'occupied'
   const occupied = db.prepare('SELECT COUNT(*) as count FROM parking_slot WHERE status = \'occupied\'').get().count;
-  // Vehicles today (check-ins)
   const vehiclesToday = db.prepare(`
     SELECT COUNT(*) as count FROM parking_log 
     WHERE date(checkin_time) = date('now')
@@ -66,7 +62,6 @@ router.get('/occupancy', verifyToken, requireAdmin, (req, res) => {
     const date = new Date();
     date.setDate(date.getDate() - i);
     const dateStr = date.toISOString().slice(0, 10);
-    // Đếm slot đã có xe (occupied) ít nhất một lần trong ngày
     const occupiedSlots = db.prepare(`
       SELECT COUNT(DISTINCT slot_id) as occupied_count
       FROM parking_log

@@ -22,7 +22,7 @@ db.exec(`
   -- ParkingSlot table
   CREATE TABLE IF NOT EXISTS parking_slot (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    slot_name TEXT NOT NULL,
+    slot_name TEXT NOT NULL UNIQUE,   -- thêm UNIQUE
     status TEXT CHECK(status IN ('available', 'occupied')) DEFAULT 'available',
     floor TEXT DEFAULT 'Ground'
   );
@@ -78,4 +78,20 @@ insertUser.run('admin', adminPassword, 'admin');
 insertUser.run('guard1', guardPassword, 'guard');
 
 console.log('Database initialized with tables and seed data.');
+
+// Chỉ insert nếu bảng parking_slot chưa có dữ liệu
+const count = db.prepare('SELECT COUNT(*) as count FROM parking_slot').get().count;
+if (count === 0) {
+  const insertSlot = db.prepare(`
+    INSERT INTO parking_slot (slot_name, floor) VALUES (?, ?)
+  `);
+  slotNames.forEach(name => {
+    let floor = 'Ground';
+    if (name.startsWith('C')) floor = 'Floor 2';
+    insertSlot.run(name, floor);
+  });
+  console.log('Seeded parking slots');
+} else {
+  console.log('Parking slots already exist, skipping seed');
+}
 db.close();

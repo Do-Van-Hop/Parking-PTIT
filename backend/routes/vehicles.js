@@ -7,7 +7,6 @@ const router = express.Router();
 const dbPath = path.join(__dirname, '../db/parking.db');
 const db = new Database(dbPath);
 
-// Helper: get vehicle by plate, create if not exists
 function getOrCreateVehicle(plate_number, owner_name) {
   let vehicle = db.prepare('SELECT * FROM vehicle WHERE plate_number = ?').get(plate_number);
   if (!vehicle) {
@@ -83,7 +82,7 @@ router.post('/checkout/:logId', verifyToken, requireGuard, (req, res) => {
   res.json({ message: 'Check-out successful', logId, slot_id: log.slot_id, plate_number: log.plate_number });
 });
 
-// GET /api/vehicles/active   (đã thêm prefix /vehicles)
+// GET /api/vehicles/active
 router.get('/vehicles/active', verifyToken, (req, res) => {
   const active = db.prepare(`
     SELECT pl.id as log_id, v.plate_number, v.owner_name, ps.slot_name, ps.id as slot_id, pl.checkin_time
@@ -96,7 +95,7 @@ router.get('/vehicles/active', verifyToken, (req, res) => {
   res.json(active);
 });
 
-// GET /api/vehicles/history   (đã thêm prefix /vehicles)
+// GET /api/vehicles/history
 router.get('/vehicles/history', verifyToken, (req, res) => {
   const history = db.prepare(`
     SELECT pl.id, v.plate_number, v.owner_name, ps.slot_name, 

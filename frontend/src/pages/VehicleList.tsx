@@ -53,37 +53,124 @@ const VehicleList: React.FC = () => {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-800">Danh sách phương tiện</h1>
-      <div className="border-b border-gray-200">
-        <nav className="flex gap-4">
-          <button
-            className={`pb-2 px-1 text-sm font-medium transition-colors ${
-              activeTab === 'active'
-                ? 'border-b-2 border-ptit-red text-ptit-red'
-                : 'text-gray-500 hover:text-gray-700'
-            }`}
-            onClick={() => setActiveTab('active')}
+    <div className="min-h-screen bg-gray-50 font-['Be_Vietnam_Pro',sans-serif]">
+
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center gap-3">
+          <div
+            className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            style={{ backgroundColor: '#D51C39' }}
           >
-            Xe đang trong bãi ({activeVehicles.length})
-          </button>
-          <button
-            className={`pb-2 px-1 text-sm font-medium transition-colors ${
-              activeTab === 'history'
-                ? 'border-b-2 border-ptit-red text-ptit-red'
-                : 'text-gray-500 hover:text-gray-700'
-            }`}
-            onClick={() => setActiveTab('history')}
-          >
-            Lịch sử hôm nay ({history.length})
-          </button>
-        </nav>
+            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+              <path strokeLinecap="round" strokeLinejoin="round"
+                d="M9 17a2 2 0 11-4 0 2 2 0 014 0zm10 0a2 2 0 11-4 0 2 2 0 014 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round"
+                d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10l2 .001M13 16H9m4 0h3m2 0h1v-4.586a1 1 0 00-.293-.707l-3.414-3.414A1 1 0 0014.586 7H13" />
+            </svg>
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-gray-900 leading-tight">Danh sách phương tiện</h1>
+            <p className="text-xs text-gray-400 mt-0.5">Quản lý xe đang đỗ và lịch sử hôm nay</p>
+          </div>
+        </div>
       </div>
-      <div className="card">
-        <VehicleTable
-          vehicles={activeTab === 'active' ? activeVehicles : history}
-          type={activeTab}
-        />
+
+      {/* Stats row */}
+      <div className="px-6 pt-5 pb-1">
+        <div className="grid grid-cols-2 gap-3 max-w-xs">
+          <div className="bg-white rounded-xl border border-gray-100 px-4 py-3 text-center shadow-sm">
+            <p className="text-2xl font-bold" style={{ color: '#D51C39' }}>{activeVehicles.length}</p>
+            <p className="text-xs text-gray-400 mt-0.5">Đang trong bãi</p>
+          </div>
+          <div className="bg-white rounded-xl border border-gray-100 px-4 py-3 text-center shadow-sm">
+            <p className="text-2xl font-bold text-gray-700">{history.length}</p>
+            <p className="text-xs text-gray-400 mt-0.5">Lịch sử hôm nay</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Tab bar + Table card */}
+      <div className="px-6 py-5">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+
+          {/* Tabs */}
+          <div className="flex border-b border-gray-100">
+            <button
+              onClick={() => setActiveTab('active')}
+              className={`relative flex items-center gap-2 px-5 py-3.5 text-sm font-medium transition-colors focus:outline-none ${
+                activeTab === 'active'
+                  ? 'text-gray-900'
+                  : 'text-gray-400 hover:text-gray-600'
+              }`}
+            >
+              {/* Active indicator dot */}
+              <span
+                className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                  activeTab === 'active' ? 'bg-green-500' : 'bg-gray-200'
+                }`}
+              />
+              Xe đang trong bãi
+              <span
+                className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                  activeTab === 'active'
+                    ? 'text-white'
+                    : 'bg-gray-100 text-gray-400'
+                }`}
+                style={activeTab === 'active' ? { backgroundColor: '#D51C39' } : {}}
+              >
+                {activeVehicles.length}
+              </span>
+              {/* Bottom border accent */}
+              {activeTab === 'active' && (
+                <span
+                  className="absolute bottom-0 left-0 right-0 h-0.5"
+                  style={{ backgroundColor: '#D51C39' }}
+                />
+              )}
+            </button>
+
+            <button
+              onClick={() => setActiveTab('history')}
+              className={`relative flex items-center gap-2 px-5 py-3.5 text-sm font-medium transition-colors focus:outline-none ${
+                activeTab === 'history'
+                  ? 'text-gray-900'
+                  : 'text-gray-400 hover:text-gray-600'
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                  activeTab === 'history' ? 'bg-blue-400' : 'bg-gray-200'
+                }`}
+              />
+              Lịch sử hôm nay
+              <span
+                className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                  activeTab === 'history'
+                    ? 'text-white'
+                    : 'bg-gray-100 text-gray-400'
+                }`}
+                style={activeTab === 'history' ? { backgroundColor: '#760031' } : {}}
+              >
+                {history.length}
+              </span>
+              {activeTab === 'history' && (
+                <span
+                  className="absolute bottom-0 left-0 right-0 h-0.5"
+                  style={{ backgroundColor: '#760031' }}
+                />
+              )}
+            </button>
+          </div>
+
+          {/* Table */}
+          <div className="p-0">
+            <VehicleTable
+              vehicles={activeTab === 'active' ? activeVehicles : history}
+              type={activeTab}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
